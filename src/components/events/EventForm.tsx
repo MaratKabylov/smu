@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -38,6 +38,7 @@ import {
   type ScienceEvent,
 } from "@/types/domain/event";
 import type { MediaAsset } from "@/types/domain/media";
+import { isNextRedirectError } from "@/lib/next-redirect";
 
 type Props = {
   action: (form: FormData) => Promise<void>;
@@ -119,9 +120,13 @@ export function EventForm({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const modalFileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  // Reset the local list when the server sends new media (React's
+  // "adjust state on prop change" pattern, without an extra effect render).
+  const [mediaSource, setMediaSource] = useState(media);
+  if (mediaSource !== media) {
+    setMediaSource(media);
     setMediaList(media);
-  }, [media]);
+  }
 
   const selectedCover = mediaList.find((item) => item.id === coverMediaId);
   const coverDisplayUrl =
@@ -452,8 +457,8 @@ export function EventForm({
         setErrorMsg("");
         try {
           await action(formData);
-        } catch (e: any) {
-          if (e?.message?.includes("NEXT_REDIRECT") || e?.message?.includes("redirect:")) {
+        } catch (e: unknown) {
+          if (isNextRedirectError(e)) {
             throw e;
           }
           setErrorMsg("Произошла ошибка при сохранении события.");

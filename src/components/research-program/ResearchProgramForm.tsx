@@ -26,6 +26,7 @@ import {
   type ResearchProgramFormat,
 } from "@/types/domain/research-program";
 import type { ScienceWorkOptions } from "@/types/domain/science-work";
+import { isNextRedirectError } from "@/lib/next-redirect";
 
 type Props = {
   action: (form: FormData) => Promise<void>;
@@ -352,8 +353,8 @@ export function ResearchProgramForm({
         setErrorMsg("");
         try {
           await action(formData);
-        } catch (e: any) {
-          if (e?.message?.includes("NEXT_REDIRECT") || e?.message?.includes("redirect:")) {
+        } catch (e: unknown) {
+          if (isNextRedirectError(e)) {
             throw e;
           }
           setErrorMsg("Произошла ошибка при сохранении исследовательской программы.");

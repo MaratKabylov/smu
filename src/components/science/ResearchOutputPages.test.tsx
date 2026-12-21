@@ -28,7 +28,7 @@ vi.mock("@/server/services/access.service", () => ({
 }));
 
 vi.mock("@/server/services/research-output.service", () => ({
-  canEditOutputs: (access: any) =>
+  canEditOutputs: (access: { permissions?: string[]; role?: string } | undefined) =>
     access?.permissions?.includes("outputs.manage") || access?.permissions?.includes("outputs.create"),
   ResearchOutputService: class {
     list = mocks.list;

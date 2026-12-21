@@ -50,6 +50,7 @@ import {
   type MentorshipApplication,
 } from "@/types/domain/mentorship";
 import type { AccessContext } from "@/types/domain/auth";
+import type { MentorshipProgress as MentorshipProgressData } from "@/lib/validation/mentorship";
 
 export type MentorshipAdminSearch = Promise<{
   application?: string;
@@ -317,7 +318,7 @@ function ApplicationCard({
   queue = false,
 }: {
   application: MentorshipApplication;
-  progress?: any | null;
+  progress?: MentorshipProgressData | null;
   queue?: boolean;
 }) {
   const copy = mentorshipProgressCopy.ru;

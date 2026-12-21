@@ -34,6 +34,7 @@ import {
   type ResearchOutputKind,
 } from "@/types/domain/research-output";
 import type { ResearchOutputInput } from "@/lib/validation/research-output";
+import { isNextRedirectError } from "@/lib/next-redirect";
 
 export type OutputWorkOption = {
   id: string;
@@ -244,9 +245,9 @@ export function ResearchOutputForm({
         setErrorMsg("");
         try {
           await action(formData);
-        } catch (e: any) {
+        } catch (e: unknown) {
           // Next.js redirect throws an error, which is normal
-          if (e?.message?.includes("NEXT_REDIRECT") || e?.message?.includes("redirect:")) {
+          if (isNextRedirectError(e)) {
             throw e;
           }
           setErrorMsg("Произошла ошибка при сохранении.");

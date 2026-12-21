@@ -22,6 +22,7 @@ import {
   type MentorshipOffer,
 } from "@/types/domain/mentorship";
 import type { ScienceWorkOptions } from "@/types/domain/science-work";
+import { isNextRedirectError } from "@/lib/next-redirect";
 
 type Props = {
   action: (form: FormData) => Promise<void>;
@@ -223,8 +224,8 @@ export function MentorshipForm({
         setErrorMsg("");
         try {
           await action(formData);
-        } catch (e: any) {
-          if (e?.message?.includes("NEXT_REDIRECT") || e?.message?.includes("redirect:")) {
+        } catch (e: unknown) {
+          if (isNextRedirectError(e)) {
             throw e;
           }
           setErrorMsg("Произошла ошибка при сохранении предложения наставничества.");

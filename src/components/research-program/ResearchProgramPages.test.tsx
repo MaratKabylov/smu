@@ -33,7 +33,7 @@ vi.mock("@/server/services/access.service", () => ({
 }));
 
 vi.mock("@/lib/permissions/permissions", () => ({
-  canManageResearchProgram: (access: any) =>
+  canManageResearchProgram: (access: { permissions?: string[]; role?: string } | undefined) =>
     access?.permissions?.includes("programs.manage") || access?.role === "admin",
   canAccessAdmin: () => true,
 }));

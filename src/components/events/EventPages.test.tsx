@@ -283,14 +283,23 @@ describe("Event Pages & Components", () => {
   });
 
   it("renders PublicEventDetail with full details, dates and registration link", async () => {
-    const html = renderToStaticMarkup(
-      await PublicEventDetail({
-        params: Promise.resolve({
-          locale: "ru",
-          slug: "young-researchers-conference-2026",
-        }),
-      })
-    );
+    // Registration is open only before the fixture deadline (2026-12-10):
+    // pin the clock so the test does not start failing as real time passes.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T12:00:00+05:00"));
+    let html: string;
+    try {
+      html = renderToStaticMarkup(
+        await PublicEventDetail({
+          params: Promise.resolve({
+            locale: "ru",
+            slug: "young-researchers-conference-2026",
+          }),
+        })
+      );
+    } finally {
+      vi.useRealTimers();
+    }
 
     expect(html).toContain("Международная научная конференция молодых исследователей");
     expect(html).toContain("Совет молодых учёных Актюбинской области");
