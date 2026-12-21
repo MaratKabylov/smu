@@ -18,17 +18,18 @@ export class AccessService {
     if (!isSupabaseConfigured()) return { state: "setup" };
 
     const client = await createServerSupabaseClient();
-    const {
-      data: { user },
-    } = await client.auth.getUser();
+    // Verified JWT claims are enough here: permissions are still read from the
+    // database on every request, so revoking a role takes effect immediately.
+    const { data } = await client.auth.getClaims();
+    const claims = data?.claims;
 
-    if (!user) return { state: "unauthenticated" };
+    if (!claims?.sub) return { state: "unauthenticated" };
 
-    const access = await new AccessRepository(client).getForUser(user.id);
+    const access = await new AccessRepository(client).getForUser(claims.sub);
 
     if (!canAccessAdmin(access)) return { state: "forbidden" };
 
-    return { state: "allowed", access, email: user.email ?? null };
+    return { state: "allowed", access, email: claims.email ?? null };
   }
 }
 

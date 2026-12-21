@@ -6,7 +6,7 @@ vi.mock("@/lib/env", () => ({ isSupabaseConfigured: mocks.configured, getPublicS
 import { proxy } from "./proxy";
 
 describe("public redirects and session proxy", () => {
-  beforeEach(() => { vi.clearAllMocks(); mocks.configured.mockReturnValue(true); mocks.client.mockReturnValue({ auth: { getUser: mocks.user } }); });
+  beforeEach(() => { vi.clearAllMocks(); mocks.configured.mockReturnValue(true); mocks.client.mockReturnValue({ auth: { getClaims: mocks.user } }); });
   it("permanently redirects legacy links before touching the session", async () => {
     const result = await proxy(new NextRequest("https://example.org/journal/kk/story?lang=ru&q=test"));
     expect(result.status).toBe(308);
@@ -20,7 +20,7 @@ describe("public redirects and session proxy", () => {
   it("preserves refreshed session cookies on admin routes", async () => {
     mocks.client.mockImplementationOnce((_url, _key, options) => {
       options.cookies.setAll([{ name: "session", value: "refreshed", options: { httpOnly: true } }]);
-      return { auth: { getUser: mocks.user } };
+      return { auth: { getClaims: mocks.user } };
     });
     const result = await proxy(new NextRequest("https://example.org/admin/content/articles"));
     expect(result.cookies.get("session")?.value).toBe("refreshed");
